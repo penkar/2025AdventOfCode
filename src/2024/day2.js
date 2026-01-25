@@ -1010,22 +1010,35 @@ const parseInput = (input) => {
   return input.split('\n').map((line) => line.split(' ').map(Number));
 };
 
+const validateInput = (firstPosition, secondPosition, positive) => {
+  const diff = secondPosition - firstPosition;
+  if (Math.abs(diff) > 3 || diff === 0) {
+    return false;
+  }
+  if (positive && diff < 0) {
+    return false;
+  }
+
+  if (!positive && diff > 0) {
+    return false;
+  }
+
+  return true;
+};
+
 const day2Part1 = (input) => {
   const data = parseInput(input);
   let validReports = 0;
 
   data.forEach((report) => {
     let valid = true;
-    const positive = report[0] < report[1];
+    const positive = report[0] < report[report.length - 1];
 
     for (let i = 0; i < report.length - 1; i++) {
-      const diff = report[i + 1] - report[i];
-      if (positive && diff <= 0) {
+      const isValid = validateInput(report[i], report[i + 1], positive);
+      if (!isValid) {
         valid = false;
-      } else if (!positive && diff >= 0) {
-        valid = false;
-      } else if (Math.abs(diff) > 3) {
-        valid = false;
+        break;
       }
     }
     if (valid) validReports++;
@@ -1035,4 +1048,49 @@ const day2Part1 = (input) => {
 };
 
 // console.log(`Day 2 Part 1: ${day2Part1(sampleInput1)}`); // 2
+// console.log(`Day 2 Part 1: ${day2Part1(input1)}`); // 218
+
+const day2Part2 = (input) => {
+  const data = parseInput(input);
+  let validReports = 0;
+
+  data.forEach((report) => {
+    let valid = true;
+    let failedOnce = false;
+    let i = 0,
+      j = 1;
+    const positive = report[0] < report[report.length - 1];
+
+    while (j < report.length) {
+      if (validateInput(report[i], report[j], positive)) {
+        i = j;
+        j++;
+      } else {
+        console.log(111, report);
+        if (failedOnce) {
+          valid = false;
+          break;
+        } else {
+          const try1 = validateInput(report[i], report[j + 1], positive);
+          const try2 = validateInput(report[j], report[j + 1], positive);
+          console.log(222, report, try1, try2);
+          if (try1 || try2) {
+            failedOnce = true;
+            i = j;
+            j += 1;
+          } else {
+            valid = false;
+            break;
+          }
+        }
+      }
+    }
+
+    if (valid) validReports++;
+  });
+
+  return validReports;
+};
+
+console.log(`Day 2 Part 1: ${day2Part2(sampleInput1)}`); // 4
 // console.log(`Day 2 Part 1: ${day2Part1(input1)}`); // 218

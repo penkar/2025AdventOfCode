@@ -159,9 +159,9 @@ const input = `[#..##.#..] (1,2,4,6,8) (0,1,6) (0,1,2,5,6,8) (0,1,2,4,6,7,8) (0,
 [....##....] (2,4,5) (0,1,2,4,6,7,8,9) (1,5,6) (4,5) (0,1,2,4,5,8,9) (0,1,3,5,6,7,8,9) (1,7,8) (1,6,7,8) (0,1,2,3,5,7,9) (0,3,5,6,7,8,9) (0,2,3,4,5,6,7,9) (0,2,4,8) {109,230,86,62,71,89,75,236,230,101}
 [..##] (0) (1,2) (0,2) (0,1,3) (1) (2,3) {34,34,38,32}`;
 
-const sampleInput = `[.##.] (3) (1,3) (2) (2,3) (0,2) (0,1) {3,5,4,7}
-[...#.] (0,2,3,4) (2,3) (0,4) (0,1,2) (1,2,3,4) {7,5,12,7,2}
-[.###.#] (0,1,2,3,4) (0,3,4) (0,1,2,4,5) (1,2) {10,11,11,5,10,5}`;
+const sampleInput = `[.##.] (3) (1,3) (2) (2,3) (0,2) (0,1) {3,5,4,7}`;
+// [...#.] (0,2,3,4) (2,3) (0,4) (0,1,2) (1,2,3,4) {7,5,12,7,2}
+// [.###.#] (0,1,2,3,4) (0,3,4) (0,1,2,4,5) (1,2) {10,11,11,5,10,5}`;
 
 const parseInputPart1 = (input) => {
   const powerSetTool1 = (arr) => {
@@ -174,7 +174,7 @@ const parseInputPart1 = (input) => {
           // Merge the new subsets with the existing ones
           return acc.concat(newSubsets);
         },
-        [[]]
+        [[]],
       )
       .map((numberSet) => {
         const newSet = new Set();
@@ -203,7 +203,7 @@ const parseInputPart1 = (input) => {
       .split('')
       .map((ch) => (ch === '#' ? true : false));
     const groupsMatches = [...line.matchAll(/\((.*?)\)/g)].map((match) =>
-      match[1].split(',').map(Number)
+      match[1].split(',').map(Number),
     );
     const countsMatch = line.match(/\{(.*?)\}/);
 
@@ -241,24 +241,24 @@ const factoryPart1 = (input) => {
 };
 
 const parseInputPart2 = (input) => {
-  const powerSetTool2 = (arr) => {
-    // Start with an array containing only the empty set
-    return arr
-      .reduce(
-        (acc, element) => {
-          // For each element, create new subsets by combining it with existing subsets
-          const newSubsets = acc.map((subset) => [...subset, element]);
-          // Merge the new subsets with the existing ones
-          return acc.concat(newSubsets);
-        },
-        [[]]
-      )
-      .map((numberSet) => ({
-        array: numberSet.flat(),
-        len: numberSet.length,
-      }))
-      .sort((a, b) => a.len - b.len);
-  };
+  // const powerSetTool2 = (arr) => {
+  //   // Start with an array containing only the empty set
+  //   return arr
+  //     .reduce(
+  //       (acc, element) => {
+  //         // For each element, create new subsets by combining it with existing subsets
+  //         const newSubsets = acc.map((subset) => [...subset, element]);
+  //         // Merge the new subsets with the existing ones
+  //         return acc.concat(newSubsets);
+  //       },
+  //       [[]]
+  //     )
+  //     .map((numberSet) => ({
+  //       array: numberSet.flat(),
+  //       len: numberSet.length,
+  //     }))
+  //     .sort((a, b) => a.len - b.len);
+  // };
 
   return input.split('\n').map((line) => {
     const patternMatch = line
@@ -266,13 +266,13 @@ const parseInputPart2 = (input) => {
       .split('')
       .map((ch) => (ch === '#' ? true : false));
     const groupsMatches = [...line.matchAll(/\((.*?)\)/g)].map((match) =>
-      match[1].split(',').map(Number)
+      match[1].split(',').map(Number),
     );
     const countsMatch = line.match(/\{(.*?)\}/);
 
     return {
       pattern: patternMatch,
-      groups: powerSetTool2(groupsMatches, {}),
+      powerset: groupsMatches,
       counts: countsMatch[1].split(',').map(Number),
     };
   });
@@ -282,23 +282,55 @@ const factoryPart2 = (input) => {
   const patterns = parseInputPart2(input);
 
   let count = 0;
-  patterns.forEach(({ groups, counts }, i) => {
-    console.log({ counts });
+  patterns.forEach(({ powerset, counts }, i) => {
+    let min = Infinity;
+    const tempP = [...counts];
 
-    for (let i = 0; i < groups.length; i++) {
-      const { array, len } = groups[i];
-      let tempP = [...counts];
-
-      array.forEach((pos) => {
-        tempP[pos] = tempP[pos] - 1;
-      });
-      console.log({ tempP, array, len });
-
-      if (tempP.every((v) => v === 0)) {
-        count += len;
-        break;
-      }
+    function anyNegative(arr) {
+      return arr.some((v) => v < 0);
     }
+
+    function isAllZero(arr) {
+      return arr.every((v) => v === 0);
+    }
+
+    function subtractArrays(switches, positions) {
+      console.log({ i: 316, switches, positions });
+
+      const newArray = [...switches];
+      positions.forEach((pos) => {
+        newArray[pos] -= 1;
+      });
+      return newArray;
+    }
+
+    function arraySubtract(count, countArray) {
+      if (count >= min) {
+        return min;
+      }
+
+      for (let i = 0; i < powerset.length; i++) {
+        const positions = powerset[i];
+        const newArray = subtractArrays(countArray, positions);
+
+        if (isAllZero(newArray)) {
+          console.log(316, count + 1, newArray);
+          min = Math.min(min, count + 1);
+          return;
+        } else if (anyNegative(newArray)) {
+          return;
+        } else if (min <= count + 1) {
+          return;
+        } else {
+          console.log(325, count + 1);
+          arraySubtract(count + 1, newArray);
+        }
+      }
+
+      return count;
+    }
+
+    count += arraySubtract(0, tempP);
   });
 
   return count;
