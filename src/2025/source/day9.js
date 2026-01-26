@@ -1,4 +1,4 @@
-import { sampleInputDay9, inputDay9 } from './inputs/day9.js';
+import { sampleInputDay9, inputDay9 } from '../inputs/day9.js';
 
 const parser = (data) => {
   return data.split('\n').map((line) => {
@@ -7,7 +7,7 @@ const parser = (data) => {
   });
 };
 
-const movieTheater = (data) => {
+export const movieTheater = (data) => {
   const lines = parser(data);
 
   let mostVisible = 0;
@@ -23,16 +23,7 @@ const movieTheater = (data) => {
   return mostVisible;
 };
 
-console.log(
-  'Day 9, Movie Theater Seating Arrangement:',
-  movieTheater(sampleInputDay9),
-); // 50
-console.log(
-  'Day 9, Movie Theater Seating Arrangement:',
-  movieTheater(inputDay9),
-); // 4735222687
-
-const movieTheater2 = function (input) {
+export const movieTheater2 = function (input) {
   const points = parser(input);
   const squares = [];
   for (let i = 0; i < points.length; i++) {
@@ -66,7 +57,3 @@ const movieTheater2 = function (input) {
     );
   }).area;
 };
-console.log(
-  'Day 9 Part 2, Movie Theater Seating Arrangement:',
-  movieTheater2(inputDay9),
-); // 1569262188

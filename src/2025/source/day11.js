@@ -2,7 +2,7 @@ import {
   sampleInputDay11,
   sampleInput2Day11,
   inputDay11,
-} from './inputs/day11.js';
+} from '../inputs/day11.js';
 
 function parse(input) {
   return Object.fromEntries(
@@ -21,7 +21,7 @@ function memoize(fn) {
   };
 }
 
-const solve = memoize((devices, curr, dac = true, fft = true) => {
+export const solve = memoize((devices, curr, dac = true, fft = true) => {
   if (curr === 'out') return dac && fft ? 1 : 0;
   return devices[curr].reduce(
     (sum, next) =>
@@ -30,7 +30,7 @@ const solve = memoize((devices, curr, dac = true, fft = true) => {
   );
 });
 
-const reactor = (input, startNode) => {
+export const reactor = (input, startNode) => {
   let total = 0;
   const reactions = parse(input);
 
@@ -62,10 +62,4 @@ const reactor = (input, startNode) => {
   };
 };
 
-// Part 1 answer 599.
-console.log('Part 1:', reactor(sampleInputDay11, 'you')); // 5
-console.log('Part 1:', reactor(sampleInput2Day11, 'you')); // 599
-console.log('Part 1:', solve(parse(inputDay11), 'you', true, true)); // 599
-
-const reactor2 = (input) => solve(parse(input), 'svr', false, false);
-console.log(reactor2(input)); // 393474305030400
+export const reactor2 = (input) => solve(parse(input), 'svr', false, false);

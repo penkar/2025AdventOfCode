@@ -1,0 +1,11 @@
+export * as day12025 from './day1.js';
+export * as day22025 from './day2.js';
+export * as day32025 from './day3.js';
+export * as day42025 from './day4.js';
+export * as day52025 from './day5.js';
+export * as day62025 from './day6.js';
+export * as day72025 from './day7.js';
+export * as day82025 from './day8.js';
+export * as day92025 from './day9.js';
+export * as day102025 from './day10.js';
+export * as day112025 from './day11.js';
