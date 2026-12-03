@@ -10,6 +10,10 @@
     "power-set": "^1.1.8"
   },
   "scripts": {
-    "start": "node src/index.js"
+    "start": "node src/index.js",
+    "2026": "tsx src/2026/index.ts"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15"
   }
 }
